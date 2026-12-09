@@ -6,7 +6,7 @@ import {
   SECTION_TYPES,
   TEMPLATES,
   FONTS,
-} from "./constants.js";
+} from "../constants/models.js";
 import { defaultSections, defaultFormFields } from "./landingPageDefaults.js";
 
 const { Schema } = mongoose;
@@ -62,11 +62,14 @@ const landingPageSchema = new Schema(
 /* ---------- Event ---------- */
 const eventSchema = new Schema(
   {
+    // organization that owns this event
     orgId: {
       type: Schema.ObjectId,
       ref: "Organization",
       required: true,
     },
+
+    // public identifier for the event, used in URLs and QR codes
     slug: {
       type: String,
       required: true,

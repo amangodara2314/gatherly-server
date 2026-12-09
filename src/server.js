@@ -1,4 +1,7 @@
 import app from "./app.js";
+import { connectDb, disconnectDb } from "./config/db.config.js";
+import { verifyEmailTransporter } from "./config/transporter.config.js";
+import { getErrorMessage } from "./utils/helper.js";
 
 const PORT = process.env.PORT;
 
@@ -8,6 +11,8 @@ if (!PORT) {
 
 const startServer = async () => {
   try {
+    await connectDb();
+    await verifyEmailTransporter();
     const server = app.listen(PORT, () => {
       console.log(`Database connected and Server Start on Port ${PORT}`);
     });
@@ -25,6 +30,7 @@ const startServer = async () => {
 };
 
 async function shutdownServer() {
+  await disconnectDb();
   console.log("Shutting down gracefully...");
   process.exit(0);
 }
