@@ -5,6 +5,7 @@ import { NotFoundError } from "../../errors/not-found.error.js";
 import { hashPassword } from "../../utils/password.js";
 import authRepository from "./auth.repository.js";
 import { createSession } from "./session.service.js";
+import organizationRepository from "../organization/organization.repository.js";
 
 async function register(data) {
   const { email, name, password, orgName, phone, logoUrl, description } = data;
@@ -50,7 +51,7 @@ async function register(data) {
 
   return {
     message: "Account successfully created. Please login to continue.",
-    result: dbUser,
+    result: { id: user._id, email: user.email, role: user.role },
   };
 }
 
@@ -59,21 +60,28 @@ async function login({ ipHash, userAgent, data }) {
 
   const user = await authRepository.findUserByEmail(email, true);
 
-  console.log("User found:", user);
-
   if (!user) {
     throw new NotFoundError("Invalid email or password");
   }
 
-  const hashedPassword = hashPassword(password);
+  if (!user.isActive) {
+    throw new AppError("Account is not active. Please contact support.", 403);
+  }
 
-  console.log("Hashed password:", hashedPassword);
+  const org = await organizationRepository.findOrganizationByUserId(
+    user._id,
+    "_id",
+  );
+
+  const hashedPassword = hashPassword(password);
 
   if (user.passwordHash !== hashedPassword) {
     throw new AppError("Invalid email or password", 401);
   }
   const result = await createSession({
     userId: user._id,
+    orgId: org._id,
+    role: user.role,
     ipHash,
     userAgent,
   });

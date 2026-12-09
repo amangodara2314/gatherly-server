@@ -8,12 +8,20 @@ import sessionRepository from "./session.repository.js";
 import authConfig from "../../config/auth.config.js";
 import { ValidationError } from "../../errors/validation.error.js";
 
-export async function createSession({ userId, userAgent, ipHash }) {
+export async function createSession({
+  userId,
+  orgId,
+  role,
+  userAgent,
+  ipHash,
+}) {
   const sessionId = new Types.ObjectId();
 
   const accessToken = signAccessToken({
     userId: userId.toString(),
     sessionId: sessionId.toString(),
+    orgId: orgId,
+    role,
   });
 
   const now = new Date();
@@ -33,11 +41,13 @@ export async function createSession({ userId, userAgent, ipHash }) {
         _id: sessionId,
         status: "active",
         userId,
+        orgId,
         userAgent,
         ipHash,
         absoluteExpiresAt,
         idleExpiresAt,
         createdAt: now,
+        userRole: role,
         refreshVersion: 1,
       },
       session,
@@ -185,6 +195,8 @@ export async function rotateRefreshToken(token) {
     const accessToken = signAccessToken({
       sessionId: currentSession._id.toString(),
       userId: currentSession._id.toString(),
+      orgId: currentSession.orgId.toString(),
+      role: currentSession.userRole,
     });
 
     return {

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { USER_ROLES } from "../constants/models.js";
 
 const sessionSchema = new mongoose.Schema({
   userId: {
@@ -6,6 +7,14 @@ const sessionSchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
+
+  orgId: {
+    type: mongoose.Schema.ObjectId,
+    ref: "Organization",
+    required: true,
+  },
+
+  userRole: { type: String, enum: USER_ROLES, default: "org", required: true },
 
   status: {
     type: String,

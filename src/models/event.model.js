@@ -7,7 +7,10 @@ import {
   TEMPLATES,
   FONTS,
 } from "../constants/models.js";
-import { defaultSections, defaultFormFields } from "./landingPageDefaults.js";
+import {
+  defaultSections,
+  defaultFormFields,
+} from "../constants/landingPageDefaults.js";
 
 const { Schema } = mongoose;
 

@@ -1,17 +1,20 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import "dotenv/config";
 import router from "./router.js";
-import errorMiddleware from "./middleware/error.middleware.js";
+import errorMiddleware from "./middlewares/error.middleware.js";
+import helmet from "helmet";
+
 const app = express();
 
-app.use(express.json());
-app.use(cookieParser());
+app.set("trust proxy", 1);
 app.use(morgan("dev"));
-
-app.use(cors());
+app.use(helmet());
+app.use(cookieParser());
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(express.json({ limit: "100kb" }));
 
 app.use("/api", router);
 
