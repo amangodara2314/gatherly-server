@@ -18,4 +18,19 @@ const getConfirmation = async (req, res) => {
   return successResponse(res, 200, result, "Registration fetched successfully");
 };
 
-export default { register, getConfirmation };
+const listEventRegistrations = async (req, res) => {
+  const result = await registrationService.listEventRegistrations(
+    req.user.orgId,
+    req.validated.params.id,
+    req.validated.query,
+  );
+  res.set("Cache-Control", "no-store");
+  return successResponse(
+    res,
+    200,
+    result,
+    "Registrations fetched successfully",
+  );
+};
+
+export default { register, getConfirmation, listEventRegistrations };

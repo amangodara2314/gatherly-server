@@ -154,4 +154,40 @@ async function getConfirmation(registrationId) {
   };
 }
 
-export default { register, getConfirmation };
+async function listEventRegistrations(orgId, eventId, query) {
+  const eventExists = await registrationRepository.findOwnedEvent(
+    eventId,
+    orgId,
+  );
+  if (!eventExists) throw new NotFoundError("Event");
+
+  const { items, total } = await registrationRepository.listEventRegistrations({
+    eventId,
+    orgId,
+    ...query,
+    skip: (query.page - 1) * query.limit,
+    limit: query.limit,
+  });
+
+  return {
+    items: items.map((item) => ({
+      registrationId: item.registrationId,
+      name: item.name,
+      email: item.email,
+      phone: item.phone ?? null,
+      ticketCategoryId: item.ticketCategoryId,
+      ticketCategory: item.ticketCategoryName,
+      answers: item.answers ?? {},
+      emailStatus: item.emailStatus,
+      registeredAt: item.createdAt,
+    })),
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit),
+    },
+  };
+}
+
+export default { register, getConfirmation, listEventRegistrations };

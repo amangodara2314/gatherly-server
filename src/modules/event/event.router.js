@@ -17,6 +17,8 @@ import formBuilderRouter from "../form-builder/form-builder.router.js";
 import ticketsRouter from "../ticket/ticket.router.js";
 import publishingRouter from "../publishing/publishing.router.js";
 import landingPageRouter from "../landing-page/landingPage.router.js";
+import registrationController from "../registration/registration.controller.js";
+import { listEventRegistrationsRequest } from "../registration/registration.validation.js";
 
 const eventRouter = express.Router();
 
@@ -45,6 +47,12 @@ eventRouter.put(
   validate(updateEventRequest),
   storeImages(EVENT_IMAGES),
   eventController.updateEvent,
+);
+
+eventRouter.get(
+  "/:id/registrations",
+  validate(listEventRegistrationsRequest),
+  registrationController.listEventRegistrations,
 );
 
 eventRouter.use("/:id/form-fields", formBuilderRouter);

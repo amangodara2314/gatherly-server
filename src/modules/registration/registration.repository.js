@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Event from "../../models/event.model.js";
 import Registration from "../../models/registration.model.js";
+import { escapeRegex } from "../../utils/queryHelpers.js";
 
 export class SeatUnavailableError extends Error {
   constructor() {
@@ -23,6 +24,58 @@ function findEventForRegistration(slug) {
   })
     .select(REGISTRATION_EVENT_FIELDS)
     .lean();
+}
+
+function findOwnedEvent(eventId, orgId) {
+  return Event.exists({ _id: eventId, orgId });
+}
+
+async function listEventRegistrations({
+  eventId,
+  orgId,
+  q,
+  ticketCategoryId,
+  from,
+  to,
+  skip,
+  limit,
+}) {
+  const filter = { eventId, orgId };
+
+  if (q) {
+    const search = { $regex: escapeRegex(q), $options: "i" };
+    filter.$or = [
+      { registrationId: search },
+      { name: search },
+      { email: search },
+      { phone: search },
+    ];
+  }
+  if (ticketCategoryId) filter.ticketCategoryId = ticketCategoryId;
+
+  if (from || to) {
+    filter.createdAt = {};
+    if (from) filter.createdAt.$gte = new Date(`${from}T00:00:00.000Z`);
+    if (to) {
+      const endExclusive = new Date(`${to}T00:00:00.000Z`);
+      endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+      filter.createdAt.$lt = endExclusive;
+    }
+  }
+
+  const [items, total] = await Promise.all([
+    Registration.find(filter)
+      .select(
+        "registrationId name email phone ticketCategoryId ticketCategoryName answers emailStatus createdAt",
+      )
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Registration.countDocuments(filter),
+  ]);
+
+  return { items, total };
 }
 
 async function isEmailRegistered(eventId, email) {
@@ -76,6 +129,8 @@ function findForConfirmation(registrationId) {
 
 export default {
   findEventForRegistration,
+  findOwnedEvent,
+  listEventRegistrations,
   isEmailRegistered,
   takeSeatAndCreate,
   setEmailStatus,
