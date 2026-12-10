@@ -16,15 +16,15 @@ async function createRefreshToken(data, dbSession) {
 }
 
 async function findRefreshTokenWithHash(tokenHash, opts = {}) {
-  return RefreshToken.findOne({ tokenHash: tokenHash }, opts);
+  return RefreshToken.findOne({ tokenHash }, null, opts);
 }
 
 async function findUserActiveSession(userId, opts = {}) {
-  return await Session.findOne({ userId, status: "active" }, opts);
+  return await Session.findOne({ userId, status: "active" }, null, opts);
 }
 
 async function findSessionById(id, opts = {}) {
-  return await Session.findById(id, opts);
+  return await Session.findById(id, null, opts);
 }
 
 async function revokeSession(sessionId, reason, now, opts = {}) {

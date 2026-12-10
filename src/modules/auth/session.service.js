@@ -71,6 +71,17 @@ export async function createSession({
   };
 }
 
+export async function revokeSession(sessionId, reason = "logout") {
+  await mongoose.connection.transaction(async (dbSession) => {
+    await sessionRepository.revokeSession(
+      sessionId,
+      reason,
+      new Date(),
+      { session: dbSession },
+    );
+  });
+}
+
 export async function rotateRefreshToken(token) {
   const tokenHash = hashRefreshToken(token);
 
@@ -108,7 +119,7 @@ export async function rotateRefreshToken(token) {
         currentSession._id,
         "refresh_token_reuse",
         now,
-        dbSession,
+        { session: dbSession },
       );
       return { kind: "reused" };
     }
@@ -123,7 +134,7 @@ export async function rotateRefreshToken(token) {
         currentSession._id,
         "session_expired",
         now,
-        dbSession,
+        { session: dbSession },
       );
 
       return { kind: "expired" };

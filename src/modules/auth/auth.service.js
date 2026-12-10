@@ -4,7 +4,7 @@ import { ConflictError } from "../../errors/conflict.error.js";
 import { NotFoundError } from "../../errors/not-found.error.js";
 import { hashPassword } from "../../utils/password.js";
 import authRepository from "./auth.repository.js";
-import { createSession } from "./session.service.js";
+import { createSession, revokeSession } from "./session.service.js";
 import organizationRepository from "../organization/organization.repository.js";
 
 async function register(data) {
@@ -51,7 +51,7 @@ async function register(data) {
 
   return {
     message: "Account successfully created. Please login to continue.",
-    result: { id: user._id, email: user.email, role: user.role },
+    result: { id: dbUser._id, email: dbUser.email, role: dbUser.role },
   };
 }
 
@@ -68,10 +68,7 @@ async function login({ ipHash, userAgent, data }) {
     throw new AppError("Account is not active. Please contact support.", 403);
   }
 
-  const org = await organizationRepository.findOrganizationByUserId(
-    user._id,
-    "_id",
-  );
+  const org = await organizationRepository.findOrganizationByUserId(user._id);
 
   const hashedPassword = hashPassword(password);
 
@@ -86,10 +83,45 @@ async function login({ ipHash, userAgent, data }) {
     userAgent,
   });
 
-  return { ...result, message: "Login successful" };
+  return { ...result, ...org, message: "Login successful" };
+}
+
+async function logout(sessionId) {
+  await revokeSession(sessionId);
+}
+
+async function getCurrentUser(userId) {
+  const [user, organization] = await Promise.all([
+    authRepository.findUserById(userId),
+    organizationRepository.findOrganizationByUserId(userId),
+  ]);
+
+  if (!user) {
+    throw new NotFoundError("User");
+  }
+
+  return {
+    user: {
+      id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+      isActive: user.isActive,
+    },
+    organization: organization
+      ? {
+          id: organization._id.toString(),
+          name: organization.name,
+          phone: organization.phone,
+          logoUrl: organization.logoUrl,
+          description: organization.description,
+        }
+      : null,
+  };
 }
 
 export default {
   register,
   login,
+  logout,
+  getCurrentUser,
 };

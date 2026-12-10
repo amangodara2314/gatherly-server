@@ -61,8 +61,8 @@ export const createEventRequest = z.object({ body: createEventSchema });
 export const updateEventSchema = createEventSchema.partial().extend({
   organizer: organizerSchema.partial().optional(),
   contact: contactSchema.partial().optional(),
-  removeBanner: z.stringbool().optional(),
-  removeLogo: z.stringbool().optional(),
+  removeBanner: z.boolean().optional(),
+  removeLogo: z.boolean().optional(),
 });
 
 export const eventIdParamsSchema = z.object({ id: objectIdSchema });
