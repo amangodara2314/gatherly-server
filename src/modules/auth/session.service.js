@@ -73,12 +73,9 @@ export async function createSession({
 
 export async function revokeSession(sessionId, reason = "logout") {
   await mongoose.connection.transaction(async (dbSession) => {
-    await sessionRepository.revokeSession(
-      sessionId,
-      reason,
-      new Date(),
-      { session: dbSession },
-    );
+    await sessionRepository.revokeSession(sessionId, reason, new Date(), {
+      session: dbSession,
+    });
   });
 }
 
@@ -205,7 +202,7 @@ export async function rotateRefreshToken(token) {
 
     const accessToken = signAccessToken({
       sessionId: currentSession._id.toString(),
-      userId: currentSession._id.toString(),
+      userId: currentSession.userId.toString(),
       orgId: currentSession.orgId.toString(),
       role: currentSession.userRole,
     });

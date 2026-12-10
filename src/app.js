@@ -16,6 +16,10 @@ app.use(cookieParser());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 
+app.use("/health", (req, res) => {
+  res.status(200).json({ message: "I am healthy." });
+});
+
 app.use("/api", router);
 
 app.use((req, res) => {
