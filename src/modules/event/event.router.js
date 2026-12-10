@@ -15,8 +15,8 @@ import {
 } from "./event.validation.js";
 import formBuilderRouter from "../form-builder/form-builder.router.js";
 import ticketsRouter from "../ticket/ticket.router.js";
-import publicEventsRouter from "../public-events/public-events.router.js";
 import publishingRouter from "../publishing/publishing.router.js";
+import landingPageRouter from "../landing-page/landingPage.router.js";
 
 const eventRouter = express.Router();
 
@@ -48,6 +48,7 @@ eventRouter.put(
 );
 
 eventRouter.use("/:id/form-fields", formBuilderRouter);
+eventRouter.use("/:id/landing-page", landingPageRouter);
 eventRouter.use("/:id", ticketsRouter);
 eventRouter.use("/:id", publishingRouter);
 

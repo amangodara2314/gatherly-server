@@ -27,5 +27,5 @@ export const SECTION_TYPES = [
   "contact",
 ];
 
-export const TEMPLATES = ["classic"];
+export const TEMPLATES = ["classic", "modern", "elegant"];
 export const FONTS = ["Inter", "Poppins", "Playfair Display", "Roboto Slab"];
