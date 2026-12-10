@@ -1,4 +1,4 @@
-import ticketsService from "./tickets.service.js";
+import ticketsService from "./ticket.service.js";
 import { successResponse } from "../../utils/responseHelpers.js";
 
 const createTicketCategory = async (req, res) => {

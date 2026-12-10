@@ -1,8 +1,8 @@
 import { ConflictError } from "../../errors/conflict.error.js";
 import { NotFoundError } from "../../errors/not-found.error.js";
 import { ValidationError } from "../../errors/validation.error.js";
-import ticketsRepository from "./tickets.repository.js";
-import { MAX_TICKET_CATEGORIES } from "./tickets.validation.js";
+import ticketsRepository from "./ticket.repository.js";
+import { MAX_TICKET_CATEGORIES } from "./ticket.validation.js";
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const timeOf = (date) => (date ? new Date(date).getTime() : null);
@@ -48,6 +48,18 @@ function findCategory(event, categoryId) {
 async function createTicketCategory(orgId, eventId, input) {
   const event = await loadEditableEvent(orgId, eventId);
 
+  if (!event.maxRegistrations) {
+    throw new ConflictError(
+      "Please provide max registrations of this event before creating a ticket category. Use Registration settings tab",
+    );
+  }
+
+  if (input.quantity > event.maxRegistrations) {
+    throw new ConflictError(
+      "Total quantity cannot be more than event max registrations.",
+    );
+  }
+
   if (event.ticketCategories.length >= MAX_TICKET_CATEGORIES) {
     throw new ConflictError(
       `An event can have at most ${MAX_TICKET_CATEGORIES} ticket categories`,
@@ -85,6 +97,12 @@ async function updateTicketCategory(orgId, eventId, categoryId, patch) {
   const event = await loadEditableEvent(orgId, eventId);
   const current = findCategory(event, categoryId);
   const changes = removeUndefined(patch);
+
+  if (changes.quantity > event.maxRegistrations) {
+    throw new ConflictError(
+      "Total quantity cannot be more than event max registrations.",
+    );
+  }
 
   if (
     changes.name &&

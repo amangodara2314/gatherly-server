@@ -1,12 +1,12 @@
 import express from "express";
-import ticketsController from "./tickets.controller.js";
+import ticketsController from "./ticket.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import {
   createTicketCategoryRequest,
   updateTicketCategoryRequest,
   deleteTicketCategoryRequest,
   registrationSettingsRequest,
-} from "./tickets.validation.js";
+} from "./ticket.validation.js";
 
 const ticketsRouter = express.Router({ mergeParams: true });
 

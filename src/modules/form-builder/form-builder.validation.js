@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FIELD_TYPES } from "../../models/constants.js";
+import { FIELD_TYPES } from "../../constants/models.js";
 import { objectIdSchema } from "../../utils/validators.js";
 import { KEY_REGEX } from "../../utils/fieldKey.js";
 

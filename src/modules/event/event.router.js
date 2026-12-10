@@ -13,6 +13,8 @@ import {
   eventIdRequest,
   listEventsRequest,
 } from "./event.validation.js";
+import formBuilderRouter from "../form-builder/form-builder.router.js";
+import ticketsRouter from "../ticket/tickect.router.js";
 
 const eventRouter = express.Router();
 
@@ -42,6 +44,9 @@ eventRouter.put(
   storeImages(EVENT_IMAGES),
   eventController.updateEvent,
 );
+
+eventRouter.use("/:id/form-fields", formBuilderRouter);
+eventRouter.use("/:id", ticketsRouter);
 
 eventRouter.use(cleanupUploadsOnError);
 
